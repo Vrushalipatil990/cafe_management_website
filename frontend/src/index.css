@@ -1,0 +1,46 @@
+:root {
+  --espresso: #382219;
+  --cream: #FFF4E4;
+  --caramel: #C58B55;
+  --light-cream: #F5EDDF;
+  --coffee-brown: #634333;
+
+  font-family: Arial, sans-serif;
+  color: var(--espresso);
+  background-color: var(--cream);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background-color: var(--caramel);
+  color: var(--espresso);
+}

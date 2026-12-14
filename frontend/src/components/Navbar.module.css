@@ -1,0 +1,103 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 6%;
+  background-color: var(--espresso);
+  color: var(--cream);
+  gap: 24px;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 36px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.logo span {
+  color: var(--caramel);
+}
+
+.logo small {
+  display: block;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: 6px;
+  margin-top: 6px;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.navLinks a {
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.navLinks a:hover {
+  color: var(--caramel);
+}
+
+.orderButton {
+  background-color: var(--caramel);
+  color: var(--espresso);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: 600;
+}
+
+.orderButton:hover {
+  background-color: var(--cream);
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .navLinks {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+
+.cartButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cream);
+  font-size: 15px;
+}
+
+.cartCount {
+  background: var(--caramel);
+  color: var(--espresso);
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+}
+.reserveButton {
+  border: 1px solid var(--caramel);
+  color: var(--caramel);
+  padding: 12px 22px;
+  border-radius: 30px;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.reserveButton:hover {
+  background: var(--caramel);
+  color: var(--espresso);
+}

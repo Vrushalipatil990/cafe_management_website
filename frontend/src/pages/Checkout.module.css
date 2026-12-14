@@ -1,0 +1,100 @@
+.checkoutPage {
+  min-height: 80vh;
+  background: var(--cream);
+  color: var(--espresso);
+  padding: 60px 6%;
+}
+
+.checkoutPage h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+  max-width: 1200px;
+  margin: auto;
+  align-items: start;
+}
+
+.formSection,
+.summary {
+  background: var(--light-cream);
+  padding: 30px;
+  border-radius: 16px;
+}
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.formSection h2,
+.summary h2 {
+  font-family: Georgia, serif;
+  margin-bottom: 20px;
+}
+
+.formSection input,
+.formSection select,
+.formSection textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cdbba9;
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--espresso);
+  font: inherit;
+}
+
+.formSection label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.formSection a {
+  margin-top: 15px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--caramel);
+  padding-top: 20px;
+  font-size: 24px;
+}
+
+.summary p {
+  margin-top: 20px;
+  color: var(--coffee-brown);
+  font-size: 14px;
+}
+
+.summary button {
+  width: 100%;
+  padding: 15px;
+  background: var(--espresso);
+  color: var(--cream);
+  border: none;
+  border-radius: 30px;
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
