@@ -23,7 +23,7 @@ public class product {
     @Column(name = "product_category", nullable = false)
     private String category;
 
-    @Column(name = "imageurl")
+    @Column(name = "imageurl",nullable = false)
     private String imageUrl;
 
     @Column(name = "product_available", nullable = false)
