@@ -3,6 +3,9 @@ import styles from "./Checkout.module.css";
 
 function Reservation() {
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
   const [formData, setFormData] = useState({
     customerName: "",
     phone: "",
@@ -33,27 +36,62 @@ const maxDate = new Date(
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
+    if (loading) return;
+
+    setError("");
+    setConfirmation(null);
+
     const arrival = new Date(
-      `${formData.reservationDate}T${formData.reservationTime}`
+        `${formData.reservationDate}T${formData.reservationTime}`
     );
 
     if (arrival <= new Date()) {
-      alert("Please select a future reservation time.");
+      setError("Please select a future reservation time.");
       return;
     }
 
     const reservation = {
-      ...formData,
       customerName: formData.customerName.trim(),
-      guests: Number(formData.guests)
+      phoneNumber: formData.phone,
+      guestCount: Number(formData.guests),
+      reservationDate: formData.reservationDate,
+      startTime: `${formData.reservationTime}:00`
     };
 
-    console.log("Reservation request:", reservation);
+    setLoading(true);
 
-    alert("Reservation details validated. Availability checking is pending.");
+    try {
+      const response = await fetch(
+          "http://localhost:8080/api/reservations",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(reservation)
+          }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+            data.message ||
+            Object.values(data).join(", ") ||
+            "Reservation failed."
+        );
+      }
+
+      setConfirmation(data);
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -125,7 +163,7 @@ const maxDate = new Date(
           >
             <option value="">Select time</option>
 
-            {Array.from({ length: 13 }, (_, i) => {
+            {Array.from({ length: 12 }, (_, i) => {
               const hour = i + 9;
               const time = `${String(hour).padStart(2, "0")}:00`;
 
@@ -203,9 +241,31 @@ const maxDate = new Date(
             Enjoy freshly prepared coffee when you arrive.
           </p>
 
-          <button type="submit">
-            Check Table Availability
+          <button type="submit" disabled={loading || !!confirmation}>
+            {loading
+                ? "Booking your table..."
+                : confirmation
+                    ? "Reservation Confirmed"
+                    : "Confirm Reservation"}
           </button>
+
+          {error && (
+              <p style={{ color: "red" }}>
+                {error}
+              </p>
+          )}
+
+          {confirmation && (
+              <div style={{ color: "#193d30", marginTop: "20px" }}>
+                <h3>Reservation Confirmed!</h3>
+                <p>Booking ID: {confirmation.id}</p>
+                <p>Table Number: {confirmation.tableNumber}</p>
+                <p>Date: {confirmation.reservationDate}</p>
+                <p>Arrival: {confirmation.startTime}</p>
+                <p>Departure: {confirmation.endTime}</p>
+                <p>Guests: {confirmation.guestCount}</p>
+              </div>
+          )}
 
         </aside>
 
