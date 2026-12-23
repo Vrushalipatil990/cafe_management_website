@@ -78,7 +78,7 @@
 
 .admin-content h1 {
     font-size: 30px;
-    color: #193d30;
+    color: #533524;
     margin-bottom: 10px;
 }
 
@@ -107,7 +107,7 @@
 
 .admin-stat-card h2 {
     font-size: 30px;
-    color: #193d30;
+    color: #5c3424;
     margin: 12px 0 0;
 }
 
@@ -136,13 +136,13 @@
 
 .admin-table th {
     background-color: #edf1ed;
-    color: #193d30;
+    color: #aa7748;
 }
 
 /* Buttons */
 
 .admin-btn {
-    background-color: #193d30;
+    background-color: #88613d;
     color: white;
     border: none;
     padding: 10px 18px;
@@ -261,7 +261,7 @@
     width: 65px;
     height: 65px;
     border-radius: 12px;
-    background-color: #193d30;
+    background-color: #6a3f2d;
     color: white;
     display: flex;
     align-items: center;
@@ -279,3 +279,39 @@
     margin-top: 8px;
     width: 100%;
 }
+
+.admin-navigation .admin-logout {
+    display: block;
+    width: 100%;
+    padding: 16px 20px;
+    background: transparent;
+    color: #f5efe6;
+    border: none;
+    border-radius: 10px;
+    text-align: left;
+    font: inherit;
+    font-weight: normal;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.admin-navigation .admin-logout:hover {
+    background: #ab7b4d;
+    color: white;
+}
+/* Order Management */
+.admin-orders .admin-order-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-orders .admin-order-secondary { background: #eee8df; color: #503628; }
+.admin-orders .admin-order-danger { background: #a52b2b; }
+.admin-orders .admin-order-danger:hover { background: #812020; }
+.admin-orders .order-pending { background: #fff0cf; color: #805400; }
+.admin-orders .order-preparing { background: #e5edf9; color: #28558a; }
+.admin-orders .order-ready, .admin-orders .order-completed { background: #e3f2e7; color: #23633b; }
+.admin-orders .order-cancelled { background: #fce4e4; color: #a52b2b; }
+.admin-orders .admin-cancel-label { display: block; margin-top: 6px; color: #805400; }
+.admin-orders .admin-order-details { white-space: normal; background: #faf8f3; overflow-wrap: anywhere; }
+.admin-orders .admin-order-item { display: flex; justify-content: space-between; gap: 16px; max-width: 500px; padding: 8px 0; border-bottom: 1px solid #e5e1d8; }
+.admin-orders .admin-order-error, .admin-orders .admin-order-notice { padding: 12px; border-radius: 8px; white-space: normal; }
+.admin-orders .admin-order-error { background: #fce4e4; color: #a52b2b; }
+.admin-orders .admin-order-notice { background: #e3f2e7; color: #23633b; }
+.admin-orders .admin-panel-header { flex-wrap: wrap; }

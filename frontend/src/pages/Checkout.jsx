@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import styles from "./Checkout.module.css";
-
+import { saveOrder } from "../services/orderStorage";
 function Checkout() {
 
-  const { cart, cartTotal } = useCart();
-
+  const { cart, cartTotal, clearCart } = useCart();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
+  const submitting = useRef(false);
+  const [trackingSaved, setTrackingSaved] = useState(false);
   const [formData, setFormData] = useState({
     customerName: "",
     phone: "",
@@ -41,8 +45,10 @@ function Checkout() {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting.current || !cart.length) return;
+    setError("");
 
     const order = {
       customerName: formData.customerName.trim(),
@@ -66,8 +72,8 @@ function Checkout() {
         `${formData.reservationDate}T${formData.reservationTime}`
       );
 
-      if (arrival <= new Date()) {
-        alert("Please select a future reservation time.");
+      if (Number.isNaN(arrival.getTime()) || arrival <= new Date()) {
+        setError("Please select a future reservation time.");
         return;
       }
 
@@ -76,12 +82,80 @@ function Checkout() {
       order.guests = Number(formData.guests);
     }
 
-    console.log("Order Request:", order);
-
-    alert("Order details validated. Backend integration pending.");
+    submitting.current = true;
+    setLoading(true);
+    try {
+      const response = await fetch("http://localhost:8080/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        const details = data && Object.values(data)
+          .filter(value => typeof value === "string").join(". ");
+        throw new Error(data?.message || details || `Order failed (${response.status})`);
+      }
+      if (!data || data.id == null) {
+        throw new Error("Order response could not be verified. Check with the café before retrying.");
+      }
+      setConfirmation(data);
+      setTrackingSaved(saveOrder(data));
+      clearCart();
+    } catch (err) {
+      setError(err instanceof TypeError
+        ? "Connection interrupted. Check whether the order was received before retrying."
+        : err.message);
+    } finally {
+      submitting.current = false;
+      setLoading(false);
+    }
   };
 
-  if (cart.length === 0) {
+  if (confirmation) {
+    const reservation = confirmation.reservation;
+    return (
+      <main className={styles.checkoutPage}>
+        <h1>Order Confirmed</h1>
+        <section className={styles.confirmation} aria-live="polite">
+          <h2>Thank you, {confirmation.customerName}!</h2>
+          <p>Order #{confirmation.id} · {confirmation.orderStatus}</p>
+          {confirmation.pickupTime && (
+            <p>Pickup: {confirmation.pickupTime.replace("T", " ").slice(0, 16)}</p>
+          )}
+          {reservation && (
+            <div>
+              <p>Reservation #{reservation.id} · Table {reservation.tableNumber}</p>
+              <p>{reservation.reservationDate} · {reservation.startTime} – {reservation.endTime}</p>
+              <p>{reservation.guestCount} guests</p>
+            </div>
+          )}
+          {confirmation.items?.map((item, index) => (
+            <div key={index} className={styles.summaryRow}>
+              <span>{item.productName} × {item.quantity}</span>
+              <span>₹{Number(item.totalPrice).toFixed(2)}</span>
+            </div>
+          ))}
+          <div className={styles.total}>
+            <span>Total</span>
+            <strong>₹{Number(confirmation.totalAmount).toFixed(2)}</strong>
+          </div>
+          <p>Payment at the café counter.</p>
+          {trackingSaved ? (
+              <Link to="/my-orders"
+                    className={styles.confirmationLink}>
+                View My Orders
+              </Link>
+          ) : (
+              <p>Your order was placed, but tracking could not be saved.</p>
+          )}
+          <Link to="/" className={styles.confirmationLink}>Back to Menu</Link>
+        </section>
+      </main>
+    );
+  }
+
+  if (cart.length === 0 && !loading) {
     return <Navigate to="/cart" replace />;
   }
 
@@ -104,6 +178,7 @@ function Checkout() {
           <input
             id="customerName"
             name="customerName"
+            maxLength={60}
             value={formData.customerName}
             onChange={handleChange}
             pattern=".*\S.*"
@@ -189,7 +264,7 @@ function Checkout() {
               >
                 <option value="">Select time</option>
 
-                {Array.from({ length: 13 }, (_, i) => {
+                {Array.from({ length: 12 }, (_, i) => {
 
                   const hour = i + 9;
 
@@ -238,6 +313,7 @@ function Checkout() {
           <textarea
             id="instructions"
             name="instructions"
+            maxLength={500}
             value={formData.instructions}
             onChange={handleChange}
             placeholder="Less sugar, extra hot..."
@@ -274,8 +350,9 @@ function Checkout() {
 
           <p>Payment at the café counter</p>
 
-          <button type="submit">
-            {formData.orderType === "PICKUP"
+          <div role="alert" className={error ? styles.error : undefined}>{error}</div>
+          <button type="submit" disabled={loading}>
+            {loading ? "Placing order…" : formData.orderType === "PICKUP"
               ? "Place Pickup Order"
               : "Reserve Table & Pre-order"}
           </button>

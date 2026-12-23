@@ -98,3 +98,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+.summary button:disabled { opacity: .65; cursor: wait; }
+.error { margin-top: 16px; padding: 12px; border: 1px solid #a94442; border-radius: 8px; color: #8b2929; background: #fff2ef; }
+.confirmation { max-width: 620px; margin: auto; padding: 30px; background: var(--light-cream); border-radius: 16px; }
+.confirmation h2 { font-family: Georgia, serif; margin-bottom: 18px; }
+.confirmation p { margin: 12px 0; }
+.confirmation .summaryRow { margin-top: 18px; }
+.confirmationLink { display: inline-block; margin-top: 20px; padding: 14px 24px; background: var(--espresso); color: var(--cream); border-radius: 30px; text-decoration: none; }

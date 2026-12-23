@@ -54,9 +54,41 @@
   font-size: 13px;
   color: #d8c7b8;
 }
+.admin-login-link {
+  display: block;
+  text-align: right;
+  margin-left: auto;
+  color: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  opacity: 0.7;
+}
+
+.admin-login-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
 
 @media (max-width: 768px) {
   .container {
     grid-template-columns: 1fr;
   }
+}
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 5%;
+  gap: 15px;
+}
+
+.adminLogin {
+  color: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  margin-left: auto;
+}
+
+.adminLogin:hover {
+  text-decoration: underline;
 }

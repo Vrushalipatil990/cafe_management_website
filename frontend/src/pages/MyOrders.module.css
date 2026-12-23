@@ -1,0 +1,81 @@
+.page {
+    min-height: 80vh;
+    background: #f5efe6;
+    padding: 60px 6%;
+    color: #3e2b22;
+}
+
+.page h1 {
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 42px;
+    margin-bottom: 40px;
+    color: #382219;
+}
+
+.card {
+    max-width: 750px;
+    margin: 0 auto 24px;
+    padding: 28px;
+    background: white;
+    border-radius: 16px;
+}
+
+.heading,
+.row,
+.total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.status {
+    background: #e6ede6;
+    color: #382219;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.row {
+    padding: 16px 0;
+    border-bottom: 1px solid #e8ddd0;
+}
+
+.total {
+    padding: 20px 0;
+    font-size: 20px;
+}
+
+.cancelForm {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.cancelForm textarea {
+    padding: 12px;
+    border: 1px solid #cdbba9;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.cancelForm button {
+    padding: 12px;
+    border: 1px solid #a94442;
+    color: #a94442;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.cancelForm button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.empty {
+    text-align: center;
+    padding: 40px;
+}

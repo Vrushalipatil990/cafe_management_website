@@ -1,5 +1,5 @@
 import styles from "./Footer.module.css";
-
+import { Link } from "react-router-dom";
 function Footer() {
   return (
     <footer className={styles.footer}>
@@ -28,8 +28,16 @@ function Footer() {
       </div>
 
       <div className={styles.bottom}>
-        © {new Date().getFullYear()} Viorra Café.
-        All rights reserved.
+
+  <span>
+    © {new Date().getFullYear()} Viorra Café.
+    All rights reserved.
+  </span>
+
+        <Link to="/admin" className={styles.adminLogin}>
+          Admin Login
+        </Link>
+
       </div>
 
     </footer>

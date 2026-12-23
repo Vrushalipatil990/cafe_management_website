@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
-
+import { useEffect, useState, useRef } from "react";
+import { adminFetch } from "../../services/adminApi";
 function AdminTables() {
     const [tables, setTables] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        fetch("http://localhost:8080/api/tables")
+    const [busy, setBusy] = useState(false);
+    const lock = useRef(false);
+    function load() {
+        setLoading(true);
+        setError("");
+        adminFetch("http://localhost:8080/api/tables")
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch tables");
@@ -16,7 +20,21 @@ function AdminTables() {
             .then((data) => setTables(data))
             .catch((err) => setError(err.message))
             .finally(() => setLoading(false));
-    }, []);
+    }
+    useEffect(() => { load(); }, []);
+
+    async function toggle(table) {
+        if (lock.current) return;
+        if (!window.confirm(`${table.active ? "Deactivate" : "Activate"} table ${table.tableNumber ?? table.tablenumber}? Existing reservations will not be cancelled.`)) return;
+        lock.current = true; setBusy(true); setError("");
+        try {
+            const response = await adminFetch(`http://localhost:8080/api/tables/${table.id}/active`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({active:!table.active})});
+            const data = await response.json().catch(() => null);
+            if (!response.ok || !data?.id) throw new Error(data?.message || "Table update failed; refresh before retrying.");
+            setTables(old => old.map(t => t.id === table.id ? data : t));
+        } catch (e) { setError(e.message); }
+        finally { lock.current = false; setBusy(false); }
+    }
 
     const activeTables = tables.filter(
         (table) => table.active
@@ -36,35 +54,35 @@ function AdminTables() {
 
                 <div className="admin-stat-card">
                     <h3>Total Tables</h3>
-                    <h2>{loading || error ? "—" : tables.length}</h2>
+                    <h2>{loading ? "—" : tables.length}</h2>
                 </div>
 
                 <div className="admin-stat-card">
                     <h3>Active Tables</h3>
-                    <h2>{loading || error ? "—" : activeTables}</h2>
+                    <h2>{loading ? "—" : activeTables}</h2>
                 </div>
 
                 <div className="admin-stat-card">
                     <h3>Inactive Tables</h3>
                     <h2>
-                        {loading || error ? "—" : tables.length - activeTables}
+                        {loading ? "—" : tables.length - activeTables}
                     </h2>
                 </div>
 
                 <div className="admin-stat-card">
                     <h3>Total Seating Capacity</h3>
-                    <h2>{loading || error ? "—" : totalCapacity}</h2>
+                    <h2>{loading ? "—" : totalCapacity}</h2>
                 </div>
 
             </div>
 
             <section className="admin-panel">
-                <h2>Café Tables</h2>
+                <div className="admin-panel-header"><h2>Café Tables</h2><button className="admin-btn" disabled={busy || loading} onClick={load}>Refresh</button></div>
 
                 {loading && <p>Loading tables...</p>}
                 {error && <p style={{ color: "red" }}>{error}</p>}
 
-                {!loading && !error && (
+                {!loading && (
                     <div className="admin-table-grid">
 
                         {tables.map((table) => (
@@ -73,10 +91,10 @@ function AdminTables() {
                                 key={table.id}
                             >
                                 <div className="admin-table-symbol">
-                                    {table.tablenumber}
+                                    {(table.tableNumber ?? table.tablenumber)}
                                 </div>
 
-                                <h3>Table {table.tablenumber}</h3>
+                                <h3>Table {(table.tableNumber ?? table.tablenumber)}</h3>
                                 <p>Capacity: {table.capacity} guests</p>
 
                                 <span className={
@@ -87,7 +105,7 @@ function AdminTables() {
                   {table.active ? "Active" : "Inactive"}
                 </span>
 
-                                <button className="admin-btn" disabled>
+                                <button className="admin-btn" disabled={busy} onClick={() => toggle(table)}>
                                     {table.active ? "Deactivate" : "Activate"}
                                 </button>
 

@@ -1,39 +1,6 @@
-// import {
-//   BrowserRouter,
-//   Routes,
-//   Route
-// } from "react-router-dom";
-// import Navbar from "./components/Navbar";
-// import Home from "./pages/Home";
-// import Cart from "./pages/Cart";
-// import Reservation from "./pages/Reservation";
-// import Checkout from "./pages/Checkout";
-// import Footer from "./components/Footer";
-// import { CartProvider } from "./context/CartContext";
-//
-// function App() {
-//   return (
-//     <BrowserRouter>
-//       <CartProvider>
-//
-//         <Navbar />
-//
-//         <Routes>
-//           <Route path="/" element={<Home />} />
-//           <Route path="/cart" element={<Cart />} />
-//           <Route path="/checkout" element={<Checkout/>}/>
-//           <Route path="/reservation" element={<Reservation />} />
-//         </Routes>
-//
-//         <Footer />
-//
-//       </CartProvider>
-//     </BrowserRouter>
-//   );
-// }
-//
-// export default App;
-//
+import AdminLogin from "./admin/pages/AdminLogin";
+import AdminGuard from "./admin/components/AdminGuard";
+import MyOrders from "./pages/MyOrders";
 import {
   BrowserRouter,
   Routes,
@@ -77,17 +44,29 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/checkout" element={<Checkout />} />
-              <Route path="/reservation" element={<Reservation />} />
+              <Route path="/reservation" element={<Reservation />} /><Route path="/my-orders" element={<MyOrders />} />
             </Route>
 
             {/* Admin Routes */}
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminDashboard />} />
-              <Route path="products" element={<AdminProducts />} />
-              <Route path="orders" element={<AdminOrders />} />
-              <Route path="reservations" element={<AdminReservations />} />
-              <Route path="tables" element={<AdminTables />} />
-            </Route>
+              <Route path="/admin/login" element={<AdminLogin />} />
+
+              <Route element={<AdminGuard />}>
+
+                  <Route path="/admin" element={<AdminLayout />}>
+
+                      <Route index element={<AdminDashboard />} />
+
+                      <Route path="products" element={<AdminProducts />} />
+
+                      <Route path="orders" element={<AdminOrders />} />
+
+                      <Route path="reservations" element={<AdminReservations />} />
+
+                      <Route path="tables" element={<AdminTables />} />
+
+                  </Route>
+
+              </Route>
 
           </Routes>
         </CartProvider>

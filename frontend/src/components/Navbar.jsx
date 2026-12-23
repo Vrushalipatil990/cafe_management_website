@@ -13,14 +13,15 @@ function Navbar() {
 
       <nav className={styles.navLinks}>
         <Link to="/">Home</Link>
-        <a href="#menu">Menu</a>
-        <a href="#pastries">Signature Pastries</a>
-        <a href="#about">About Us</a>
+        <a href="/#menu">Menu</a>
+        <a href="/#pastries">Signature Pastries</a>
+        <a href="/#about">About Us</a>
       </nav>
 
-      <a href="#menu" className={styles.orderButton}>
+      <a href="/#menu" className={styles.orderButton}>
         Order Now
       </a>
+        <Link to="/my-orders">My Orders</Link>
       <Link
   to="/reservation"
   className={styles.reserveButton}
