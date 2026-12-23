@@ -10,6 +10,13 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.security.SecureRandom;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OrderService {
@@ -33,11 +40,35 @@ public class OrderService {
         this.cafeOrderRepository = cafeOrderRepository;
         this.orderItemRepository = orderItemRepository;
     }
+    private String generateTrackingToken() {
 
+        byte[] bytes = new byte[32];
+        new SecureRandom().nextBytes(bytes);
+
+        return HexFormat.of().formatHex(bytes);
+    }
+
+    private String hashToken(String token) {
+
+        try {
+
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+            return HexFormat.of().formatHex(
+                    digest.digest(token.getBytes(StandardCharsets.UTF_8))
+            );
+
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
     @Transactional
     public OrderResponse create(OrderRequest request) {
 
         CafeOrder order = new CafeOrder();
+        String trackingToken = generateTrackingToken();
+
+        order.setTrackingTokenHash(hashToken(trackingToken));
 
         order.setCustomerName(request.customerName().trim());
         order.setPhoneNumber(request.phone());
@@ -171,7 +202,8 @@ public class OrderService {
                 savedOrder.getCancellationRequestedAt(),
                 savedOrder.getCancellationReason(),
                 reservationResponse,
-                itemResponses
+                itemResponses,
+                trackingToken
         );
 
 
@@ -225,7 +257,8 @@ public class OrderService {
                 order.getCancellationRequestedAt(),
                 order.getCancellationReason(),
                 reservationResponse,
-                items
+                items,
+                null
         );
     }
     @Transactional(readOnly = true)
@@ -246,13 +279,33 @@ public class OrderService {
 
         return toResponse(order);
     }
+
     @Transactional
     public OrderResponse cancelOrder(
             Long id, CancellationRequest request) {
 
         CafeOrder order = cafeOrderRepository.findOneById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Order not found"));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Order not found"));
+
+        return processCancellation(order, request);
+    }
+
+    @Transactional
+    public OrderResponse cancelGuestOrder(
+            Long id, String token, CancellationRequest request) {
+
+        CafeOrder order = cafeOrderRepository.findOneById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Order not found"));
+
+        verifyTrackingToken(order, token);
+
+        return processCancellation(order, request);
+    }
+
+    private OrderResponse processCancellation(
+            CafeOrder order, CancellationRequest request) {
 
         String status = order.getOrderStatus();
 
@@ -284,5 +337,102 @@ public class OrderService {
         }
 
         return toResponse(cafeOrderRepository.save(order));
+    }
+    @Transactional
+    public OrderResponse handleCancellationRequest(
+            Long id, boolean approved) {
+
+        CafeOrder order = cafeOrderRepository.findOneById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Order not found"));
+
+        if (!"REQUESTED".equals(order.getCancellationStatus())) {
+            throw new IllegalArgumentException(
+                    "No pending cancellation request");
+        }
+
+        if (!List.of("PENDING", "PREPARING")
+                .contains(order.getOrderStatus())) {
+            throw new IllegalArgumentException(
+                    "Order is no longer eligible for cancellation");
+        }
+
+        if (approved) {
+            order.setOrderStatus("CANCELLED");
+            order.setCancellationStatus("APPROVED");
+            order.setCancelledAt(LocalDateTime.now());
+        } else {
+            order.setCancellationStatus("REJECTED");
+        }
+
+        return toResponse(cafeOrderRepository.save(order));
+    }
+    @Transactional
+    public OrderResponse updateOrderStatus(
+            Long id, OrderStatusRequest request) {
+
+        CafeOrder order = cafeOrderRepository.findOneById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Order not found"));
+
+        String currentStatus = order.getOrderStatus();
+        String newStatus = request.status();
+
+        if ("REQUESTED".equals(order.getCancellationStatus())) {
+            throw new IllegalArgumentException(
+                    "Resolve cancellation request first");
+        }
+
+        boolean validTransition =
+                ("PENDING".equals(currentStatus) &&
+                        "PREPARING".equals(newStatus)) ||
+
+                        ("PREPARING".equals(currentStatus) &&
+                                "READY".equals(newStatus)) ||
+
+                        ("READY".equals(currentStatus) &&
+                                "COMPLETED".equals(newStatus));
+
+        if (!validTransition) {
+            throw new IllegalArgumentException(
+                    "Invalid order status transition");
+        }
+
+        order.setOrderStatus(newStatus);
+
+        if ("COMPLETED".equals(newStatus)) {
+            order.setCompletedAt(LocalDateTime.now());
+        }
+
+        return toResponse(cafeOrderRepository.save(order));
+    }
+    private void verifyTrackingToken(CafeOrder order, String token) {
+
+        if (token == null ||
+                !token.matches("[0-9a-f]{64}") ||
+                order.getTrackingTokenHash() == null ||
+                !MessageDigest.isEqual(
+                        order.getTrackingTokenHash()
+                                .getBytes(StandardCharsets.UTF_8),
+                        hashToken(token)
+                                .getBytes(StandardCharsets.UTF_8))) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Order not found"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse trackOrder(Long id, String token) {
+
+        CafeOrder order = cafeOrderRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Order not found"));
+
+        verifyTrackingToken(order, token);
+
+        return toResponse(order);
     }
 }

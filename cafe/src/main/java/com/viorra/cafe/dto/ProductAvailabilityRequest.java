@@ -1,4 +1,7 @@
 package com.viorra.cafe.dto;
 
-public class ProductAvailabilityRequest {
-}
+import jakarta.validation.constraints.NotNull;
+
+public record ProductAvailabilityRequest(
+        @NotNull Boolean available
+) {}

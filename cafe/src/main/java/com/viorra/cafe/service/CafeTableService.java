@@ -25,4 +25,14 @@ public class CafeTableService {
                 .orElseThrow(() ->
                         new RuntimeException("Table not found"));
     }
+    public CafeTable updateTableStatus(Long id, boolean active) {
+
+        CafeTable table = cafeTableRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Table not found"));
+
+        table.setActive(active);
+
+        return cafeTableRepository.save(table);
+    }
 }

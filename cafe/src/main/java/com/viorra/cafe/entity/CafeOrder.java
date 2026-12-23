@@ -50,8 +50,18 @@ public class CafeOrder {
 
     @Column(length = 500)
     private String cancellationReason;
+    @Column(length = 64, updatable = false)
+    private String trackingTokenHash;
 
     public CafeOrder() {
+    }
+
+    public String getTrackingTokenHash() {
+        return trackingTokenHash;
+    }
+
+    public void setTrackingTokenHash(String trackingTokenHash) {
+        this.trackingTokenHash = trackingTokenHash;
     }
 
     @PrePersist

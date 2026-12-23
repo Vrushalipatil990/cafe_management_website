@@ -1,4 +1,7 @@
 package com.viorra.cafe.dto;
 
-public class TableActiveRequest {
-}
+import jakarta.validation.constraints.NotNull;
+
+public record TableActiveRequest(
+        @NotNull Boolean active
+) {}

@@ -21,6 +21,7 @@ public record OrderResponse(
         LocalDateTime cancellationRequestedAt,
         String cancellationReason,
         ReservationResponse reservation,
-        List<OrderItemResponse> items
+        List<OrderItemResponse> items,
+        String trackingToken
 
 ) {}

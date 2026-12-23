@@ -21,5 +21,31 @@ public class ProductService {
     public product addProduct(product product) {
         return productRepository.save(product);
     }
+    public product updateProduct(Long id, product updatedProduct) {
+
+        product existingProduct = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Product not found"));
+
+        existingProduct.setName(updatedProduct.getName());
+        existingProduct.setDescription(updatedProduct.getDescription());
+        existingProduct.setPrice(updatedProduct.getPrice());
+        existingProduct.setCategory(updatedProduct.getCategory());
+        existingProduct.setImageUrl(updatedProduct.getImageUrl());
+        existingProduct.setAvailable(updatedProduct.isAvailable());
+
+        return productRepository.save(existingProduct);
+    }
+
+    public product updateAvailability(Long id, boolean available) {
+
+        product existingProduct = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Product not found"));
+
+        existingProduct.setAvailable(available);
+
+        return productRepository.save(existingProduct);
+    }
 
 }
